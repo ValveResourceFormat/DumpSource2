@@ -31,6 +31,7 @@
 #include "dumpers/schemas/schemas.h"
 #include "dumpers/module_metadata/module_metadata.h"
 #include "dumpers/network/network.h"
+#include "dumpers/panorama/panorama.h"
 
 #include <fmt/format.h>
 #include <sstream>
@@ -201,6 +202,9 @@ static int Run(int argc, char** argv)
 
 	// Needs the connected modules
 	if (connected && !Dumpers::Network::Dump())
+		exitCode = 1;
+
+	if (!Dumpers::Panorama::Dump())
 		exitCode = 1;
 
 	if (!WriteStringsIgnore())

@@ -248,6 +248,45 @@ inline const byte g_EntityClassListSignature[] = "\x48\x8B\x1D\x2A\x2A\x2A\x2A\x
 inline const std::unordered_set<std::string> g_RequiredEntityModules = { "client", "server" };
 
 //-----------------------------------------------------------------------------
+// Panorama panels
+//-----------------------------------------------------------------------------
+
+// Panel types register a CPanel2DFactory into a map when the module loads. The constructor interns the layout name
+// in a CUtlSymbolTableMT. Signature of the constructor, starting at the map load on Windows and at the root load on Linux.
+// Other map walks match too, so the match is the one that loads the "CPanel2DFactory:  Factory for" string.
+// To update, find the xref to that string.
+#ifdef _WIN32
+inline const byte g_PanelFactoryMapSignature[] = "\x48\x8D\x0D\x2A\x2A\x2A\x2A\xE8\x1F\xFE\xFF\xFF\x83\xF8\xFF\x74";
+#else
+inline const byte g_PanelFactoryMapSignature[] = "\x48\x63\x05\x2A\x2A\x2A\x2A\x83\xF8\xFF\x74\x2A\x31\xC9\xF7\x05";
+#endif
+
+// Signature of MakeSymbol, starting at the symbol table load. The lea of [reg+0x60] is the table's lock.
+// To update, find the first call in the factory constructor.
+#ifdef _WIN32
+inline const byte g_PanelSymbolTableSignature[] = "\x48\x8B\x3D\x2A\x2A\x2A\x2A\x48\x8D\x4F\x60";
+#else
+inline const byte g_PanelSymbolTableSignature[] = "\x48\x8B\x1D\x2A\x2A\x2A\x2A\x4C\x8B\x35\x2A\x2A\x2A\x2A\x4C\x8D\x7B\x60";
+// Some builds lea the lock right after the table load
+inline const byte g_PanelSymbolTableSignatureAlt[] = "\x48\x8B\x1D\x2A\x2A\x2A\x2A\x4C\x8D\x73\x60\x4C\x8B\x3D";
+#endif
+
+// Client always links panel factories, not finding its map means the signature is outdated
+inline constexpr const char* g_RequiredPanelModule = "client";
+
+// panorama registers the attributes every panel type accepts, and the event handlers, into a list when the module loads.
+// Signature of the last registration, starting at the list head load on Windows and at the head store on Linux.
+// Other registrations match too, so the match is the one that loads the "useglobalcontext" name, which is the head of the list.
+// To update, find the xref to that string.
+#ifdef _WIN32
+inline const byte g_SharedPanelAttributeSignature[] = "\x48\x8B\x05\x2A\x2A\x2A\x2A\x48\x8D\x0D\x2A\x2A\x2A\x2A\x48\x89\x0D\x2A\x2A\x2A\x2A\x48\x8D\x15\x2A\x2A\x2A\x2A\x48\x8D\x0D";
+#else
+inline const byte g_SharedPanelAttributeSignature[] = "\x48\x89\x05\x2A\x2A\x2A\x2A\x48\x8D\x05";
+#endif
+inline constexpr const char* g_SharedPanelModule = "panorama";
+inline constexpr const char* g_SharedPanelAttributeHead = "useglobalcontext";
+
+//-----------------------------------------------------------------------------
 // Network
 //-----------------------------------------------------------------------------
 
